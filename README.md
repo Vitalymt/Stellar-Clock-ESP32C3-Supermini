@@ -1,97 +1,101 @@
 # Stellar Clock
 
-![Language](https://img.shields.io/badge/language-C%2B%2B-blue) ![Platform](https://img.shields.io/badge/platform-ESP32--C3-green) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+An autonomous desk clock that syncs itself and measures the room climate.
 
-Автономные настольные часы на ESP32-C3 SuperMini с OLED-дисплеем, синхронизацией времени по NTP и датчиком микроклимата.
-
----
-
-## О проекте
-
-Stellar Clock — автономные настольные часы, синхронизирующие время по протоколу NTP через WiFi при каждом включении. Вертикальный OLED-дисплей 128×32 работает в портретной ориентации (поворот 90°), что даёт компактный столбец с информацией. Устройство отображает часы, минуты, дату, температуру, влажность и атмосферное давление. Питание осуществляется от Li-Ion аккумулятора с зарядкой по USB-C через модуль TP4056.
-
-![Stellar Clock — настольные часы ESP32-C3](assets/stellar_clock_lifestyle.png)
+ESP32-C3 SuperMini with a vertical OLED display, NTP time sync over Wi-Fi, and a BME280 sensor for temperature, humidity, and pressure. Li-Ion battery with USB-C charging. All firmware in C++. No cloud, no app — just plug in and it works.
 
 ---
 
-## Функции
+![Stellar Clock](assets/stellar_clock_lifestyle.png)
 
-- Синхронизация времени по NTP (WiFi), UTC+3 Москва
-- Отображение: HH / MM / DD.MM / T°C / H% / P мм рт.ст.
-- Датчик BME280 (температура + влажность + давление) или BMP280 (без влажности) — автоопределение по sensor ID
-- Мигающие точки-разделители (обновление 2 раза в секунду)
-- Световой маяк на GPIO 0
-- Автономная работа от аккумулятора, зарядка USB-C
+## Features
 
----
+- NTP time sync over Wi-Fi (UTC+3 Moscow)
+- Display: HH / MM / DD.MM / T°C / H% / P mmHg
+- BME280 sensor (temperature + humidity + pressure) or BMP280 (without humidity) — auto-detection by sensor ID
+- Blinking separator dots (update twice per second)
+- LED beacon on GPIO 0
+- Battery-powered, USB-C charging
 
-## Компоненты
+## Components
 
-| Компонент          | Описание                         | Интерфейс     |
-|--------------------|----------------------------------|---------------|
-| ESP32-C3 SuperMini | Микроконтроллер, WiFi            | —             |
-| SSD1306 128×32     | OLED-дисплей                     | I²C (0x3C)    |
-| BME280 / BMP280    | Температура, влажность, давление | I²C (0x76/77) |
-| SHT31              | Температура + влажность (v1)     | I²C (0x44)    |
-| TP4056             | Зарядка Li-Ion, USB-C            | —             |
-| Li-Ion аккумулятор | Питание                          | —             |
-| LED + резистор     | Световой маяк                    | GPIO 0        |
-| Выключатель        | Разрыв + линии питания           | —             |
+| Component | Description | Interface |
+|-----------|-------------|-----------|
+| ESP32-C3 SuperMini | Microcontroller, Wi-Fi | — |
+| SSD1306 128x32 | OLED display | I2C (0x3C) |
+| BME280 / BMP280 | Temperature, humidity, pressure | I2C (0x76/77) |
+| SHT31 | Temperature + humidity (v1) | I2C (0x44) |
+| TP4056 | Li-Ion charging, USB-C | — |
+| Li-Ion battery | Power | — |
+| LED + resistor | Beacon | GPIO 0 |
+| Switch | Power line break | — |
 
----
+## Pinout
 
-## Схема подключения
+```
+I2C bus:
+  SDA → GPIO8
+  SCL → GPIO9
 
-![Схема подключения](docs/diagram.svg)
+LED beacon:
+  GPIO0 → resistor → LED → GND
 
-- I²C шина: SDA → GPIO 8, SCL → GPIO 9
-- LED: GPIO 0 → резистор → LED → GND
-- Питание: батарея → TP4056 → выключатель → 5V/GND ESP32
+Power:
+  Battery → TP4056 → Switch → 5V/GND ESP32
+```
 
----
+## Circuit
 
-## Сборка и прошивка
+![Circuit diagram](docs/diagram.svg)
 
-**Требования:**
-- VSCode + расширение PlatformIO IDE
-- Python 3.x (нужен PlatformIO)
+## Build Instructions
 
-**Шаги:**
+**Requirements:**
+- VSCode + PlatformIO IDE extension
+- Python 3.x (needed for PlatformIO)
 
-1. Клонировать репозиторий:
+**Steps:**
+
+1. Clone the repository:
    ```bash
    git clone https://github.com/Vitalymt/Stellar-Clock-ESP32C3-Supermini.git
    cd Stellar-Clock-ESP32C3-Supermini/stellar-clock
    ```
 
-2. Открыть папку `stellar-clock/` в VSCode.
+2. Open the `stellar-clock/` folder in VSCode.
 
-3. В файле `src/StellarClock_v5.ino` заменить:
+3. In `src/StellarClock_v5.ino`, replace:
    ```cpp
-   const char* WIFI_SSID     = "Your_WiFi";      // имя своей WiFi сети
-   const char* WIFI_PASSWORD = "Your_Password";  // пароль WiFi
-   const long  GMT_OFFSET    = 3L * 3600L;       // UTC-офсет в секундах (UTC+3 = 10800)
+   const char* WIFI_SSID     = "Your_WiFi";      // your Wi-Fi network name
+   const char* WIFI_PASSWORD = "Your_Password";  // Wi-Fi password
+   const long  GMT_OFFSET    = 3L * 3600L;       // UTC offset in seconds (UTC+3 = 10800)
    ```
 
-4. Подключить ESP32-C3 по USB, при необходимости указать порт в `platformio.ini`:
+4. Connect ESP32-C3 via USB, set port in `platformio.ini` if needed:
    ```ini
    upload_port = /dev/ttyUSB0   ; Linux
    upload_port = COM13          ; Windows
    ```
 
-5. **PlatformIO → Upload** (или `pio run --target upload`).
+5. **PlatformIO -> Upload** (or `pio run --target upload`).
 
----
+## Versions
 
-## Версии
+| Version | File | Sensor | Display | Time |
+|---------|------|--------|---------|------|
+| v5 (current) | StellarClock_v5 | BME280 | SSD1306 | NTP |
+| Celsius (v1) | Celsius | SHT31 | SSD1306 | NTP |
 
-| Версия       | Файл            | Датчик | Дисплей | Время |
-|--------------|-----------------|--------|---------|-------|
-| v5 (текущая) | StellarClock_v5 | BME280 | SSD1306 | NTP   |
-| Celsius (v1) | Celsius         | SHT31  | SSD1306 | NTP   |
+## Links
 
----
+- [ESP32-C3 SuperMini](https://www.espressif.com/en/products/socs/esp32-c3) — microcontroller
+- [PlatformIO](https://platformio.org/) — build framework
+- [BME280 datasheet](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/) — sensor documentation
 
-## Лицензия
+## Contact
+
+- Telegram: [@hitdata](https://t.me/hitdata)
+
+## License
 
 MIT
